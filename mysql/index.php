@@ -1,110 +1,114 @@
+
 <?php
-$conn = new mysqli("localhost", "root", "", "testing");
+$conn = new mysqli("localhost", "root", "", "myproject");
 
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Insert student
+// Insert Product
 if (isset($_POST['save'])) {
-    $id = $_POST['id'];
+
     $name = $_POST['name'];
-    $email = $_POST['email'];
+    $price = $_POST['price'];
+    $stock = $_POST['stock'];
 
     $stmt = $conn->prepare(
-        "INSERT INTO student (id, name, email) VALUES (?, ?, ?)"
+        "INSERT INTO product (name, price, stock) VALUES (?, ?, ?)"
     );
 
-    $stmt->bind_param("sss", $id, $name, $email);
+    $stmt->bind_param("sdi", $name, $price, $stock);
     $stmt->execute();
 
     header("Location: index.php");
     exit;
 }
 
-// Delete student
+// Delete Product
 if (isset($_GET['delete'])) {
+
     $id = $_GET['delete'];
 
-    $stmt = $conn->prepare("DELETE FROM student WHERE id = ?");
-    $stmt->bind_param("s", $id);
+    $stmt = $conn->prepare("DELETE FROM product WHERE id = ?");
+    $stmt->bind_param("i", $id);
     $stmt->execute();
 
     header("Location: index.php");
     exit;
 }
 
-// Get students
-$result = $conn->query("SELECT * FROM student ORDER BY id DESC");
+// Get Products
+$result = $conn->query("SELECT * FROM product ORDER BY id DESC");
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Student Management</title>
+    <title>Product Management</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 
-<body class="bg-gray-900 min-h-screen p-5 md:p-10">
+<body class="bg-gray-900 p-5 md:p-10">
 
-<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-8">
+<div class="max-w-4xl mx-auto bg-gray-200 rounded-xl shadow-lg p-6 md:p-8">
 
     <h2 class="text-2xl font-bold text-gray-800 mb-6">
-        Student Management
+        Product Management
     </h2>
 
     <!-- Form -->
     <form method="POST" class="space-y-4">
-
-        <!-- ID Input -->
-        <input
-            type="text"
-            name="id"
-            placeholder="Enter ID (CA4332)"
-            required
-            class="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-        >
 
         <input
             type="text"
             name="name"
             placeholder="Enter Name"
             required
-            class="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3"
         >
 
         <input
-            type="email"
-            name="email"
-            placeholder="Enter Email"
+            type="number"
+            name="price"
+            placeholder="Enter Price"
+            step="0.01"
             required
-            class="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3"
+        >
+
+        <input
+            type="number"
+            name="stock"
+            placeholder="Enter Stock"
+            required
+            class="w-full border border-gray-300 rounded-lg px-4 py-3"
         >
 
         <button
             type="submit"
             name="save"
-            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition cursor-pointer"
+            class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold"
         >
-            Save Student
+            Save Product
         </button>
 
     </form>
 
-    <!-- Students Table -->
+    <!-- Products Table -->
     <div class="overflow-x-auto mt-8">
 
         <table class="w-full text-left border-collapse">
 
             <thead>
-                <tr class="bg-blue-600 text-white">
+                <tr class="bg-gray-800 text-white">
                     <th class="p-4">ID</th>
                     <th class="p-4">Name</th>
-                    <th class="p-4">Email</th>
+                    <th class="p-4">Price</th>
+                    <th class="p-4">Stock</th>
                     <th class="p-4">Action</th>
                 </tr>
             </thead>
@@ -119,29 +123,33 @@ $result = $conn->query("SELECT * FROM student ORDER BY id DESC");
                         <?= htmlspecialchars($user['id']) ?>
                     </td>
 
-                    <td class="p-4 font-medium text-gray-700">
+                    <td class="p-4">
                         <?= htmlspecialchars($user['name']) ?>
                     </td>
 
-                    <td class="p-4 text-gray-600">
-                        <?= htmlspecialchars($user['email']) ?>
+                    <td class="p-4">
+                        <?= htmlspecialchars($user['price']) ?>
+                    </td>
+
+                    <td class="p-4">
+                        <?= htmlspecialchars($user['stock']) ?>
                     </td>
 
                     <td class="p-4 whitespace-nowrap">
 
                         <a
                             href="edit.php?id=<?= urlencode($user['id']) ?>"
-                            class="text-blue-600 hover:text-blue-800 font-semibold"
+                            class="text-blue-600 font-semibold"
                         >
                             Edit
                         </a>
 
-                        <span class="text-gray-400 mx-2">|</span>
+                        |
 
                         <a
                             href="?delete=<?= urlencode($user['id']) ?>"
-                            onclick="return confirm('Delete student?')"
-                            class="text-red-600 hover:text-red-800 font-semibold"
+                            onclick="return confirm('Delete product?')"
+                            class="text-red-600 font-semibold"
                         >
                             Delete
                         </a>
@@ -161,4 +169,4 @@ $result = $conn->query("SELECT * FROM student ORDER BY id DESC");
 </div>
 
 </body>
-</html>
+</html>     
